@@ -19,6 +19,23 @@ export async function listarConteudos(disciplinaId) {
   return data
 }
 
+export async function listarConteudosPorDisciplinas(disciplinaIds) {
+  if (!disciplinaIds.length) return []
+  await requireAuthenticatedUser()
+
+  const { data, error } = await supabase
+    .from('conteudo')
+    .select(conteudoColumns)
+    .in('disciplina_id', disciplinaIds)
+    .order('created_at', { ascending: true })
+
+  if (error) {
+    throw new Error(error.message)
+  }
+
+  return data
+}
+
 export async function criarConteudo(conteudo) {
   await requireAuthenticatedUser()
   const { data, error } = await supabase

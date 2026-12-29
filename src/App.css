@@ -778,6 +778,61 @@ h1 {
   margin-top: 0;
 }
 
+.structure-import {
+  margin-top: 18px;
+  border-top: 1px solid var(--color-border);
+  padding-top: 15px;
+}
+
+.structure-import > summary,
+.structure-import-example > summary {
+  color: #cbd5e1;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.structure-import-form {
+  display: grid;
+  gap: 12px;
+  padding-top: 13px;
+}
+
+.structure-import-form > p,
+.structure-import-example p {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.structure-import-form input[type='file'] {
+  width: 100%;
+  color: var(--color-muted);
+  font-size: 11px;
+}
+
+.structure-import-form .button {
+  width: fit-content;
+  margin-top: 0;
+}
+
+.structure-import-form .import-message--error {
+  color: #fca5a5;
+}
+
+.structure-import-example {
+  border-radius: 8px;
+  padding: 10px;
+  background: #101827;
+}
+
+.structure-import-example pre {
+  overflow-x: auto;
+  color: #a7f3d0;
+  font-size: 10px;
+}
+
 .discipline-list-section,
 .discipline-list {
   display: grid;

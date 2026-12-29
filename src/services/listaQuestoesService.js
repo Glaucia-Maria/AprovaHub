@@ -19,6 +19,23 @@ export async function listarListaQuestoes(conteudoId) {
   return data
 }
 
+export async function listarListasQuestoesPorConteudos(conteudoIds) {
+  if (!conteudoIds.length) return []
+  await requireAuthenticatedUser()
+
+  const { data, error } = await supabase
+    .from('lista_questoes')
+    .select(questaoColumns)
+    .in('conteudo_id', conteudoIds)
+    .order('created_at', { ascending: false })
+
+  if (error) {
+    throw new Error(error.message)
+  }
+
+  return data
+}
+
 export async function criarListaQuestoes(registro) {
   await requireAuthenticatedUser()
   const { data, error } = await supabase

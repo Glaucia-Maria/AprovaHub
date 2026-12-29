@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import DisciplinaForm from '../components/Disciplinas/DisciplinaForm'
 import ConteudoForm from '../components/Disciplinas/ConteudoForm'
+import ImportarEstruturaForm from '../components/Disciplinas/ImportarEstruturaForm'
 import ListaQuestoesForm from '../components/Disciplinas/ListaQuestoesForm'
 import { obterDominio } from '../components/Disciplinas/dominioNiveis'
 import {
@@ -13,14 +14,15 @@ import {
   criarConteudo,
   editarConteudo,
   excluirConteudo,
-  listarConteudos,
+  listarConteudosPorDisciplinas,
 } from '../services/conteudosService'
 import {
   criarListaQuestoes,
   editarListaQuestoes,
   excluirListaQuestoes,
-  listarListaQuestoes,
+  listarListasQuestoesPorConteudos,
 } from '../services/listaQuestoesService'
+import { importarEstrutura } from '../services/estruturaImportacaoService'
 
 function atualizarConteudo(disciplinas, conteudoId, atualizar) {
   return disciplinas.map((disciplina) => ({
@@ -81,18 +83,29 @@ function ProcessoDetalhe({ processo, onBack }) {
       setLoadFailed(false)
       try {
         const rows = await listarDisciplinas(processo.id)
-        const disciplinasComConteudos = await Promise.all(
-          rows.map(async (disciplina) => {
-            const conteudos = await listarConteudos(disciplina.id)
-            const conteudosComQuestoes = await Promise.all(
-              conteudos.map(async (conteudo) => ({
-                ...conteudo,
-                listaQuestoes: await listarListaQuestoes(conteudo.id),
-              })),
-            )
-            return { ...disciplina, conteudos: conteudosComQuestoes }
-          }),
+        const conteudos = await listarConteudosPorDisciplinas(rows.map(({ id }) => id))
+        const questoes = await listarListasQuestoesPorConteudos(
+          conteudos.map(({ id }) => id),
         )
+        const questoesPorConteudo = new Map()
+        for (const questao of questoes) {
+          const registros = questoesPorConteudo.get(questao.conteudo_id) ?? []
+          registros.push(questao)
+          questoesPorConteudo.set(questao.conteudo_id, registros)
+        }
+        const conteudosPorDisciplina = new Map()
+        for (const conteudo of conteudos) {
+          const itens = conteudosPorDisciplina.get(conteudo.disciplina_id) ?? []
+          itens.push({
+            ...conteudo,
+            listaQuestoes: questoesPorConteudo.get(conteudo.id) ?? [],
+          })
+          conteudosPorDisciplina.set(conteudo.disciplina_id, itens)
+        }
+        const disciplinasComConteudos = rows.map((disciplina) => ({
+          ...disciplina,
+          conteudos: conteudosPorDisciplina.get(disciplina.id) ?? [],
+        }))
         if (isActive) setDisciplinas(disciplinasComConteudos)
       } catch (error) {
         if (isActive) {
@@ -145,6 +158,22 @@ function ProcessoDetalhe({ processo, onBack }) {
       return true
     } catch (error) {
       setErrorMessage(`Não foi possível salvar a disciplina: ${error.message}`)
+      return false
+    } finally {
+      setIsSaving(false)
+    }
+  }
+
+  async function handleImportEstrutura(estrutura) {
+    setIsSaving(true)
+    setErrorMessage('')
+    try {
+      const disciplinasImportadas = await importarEstrutura(processo.id, estrutura)
+      setDisciplinas((current) => [...current, ...disciplinasImportadas])
+      setExpandedDisciplinaId(disciplinasImportadas[0]?.id ?? null)
+      return disciplinasImportadas
+    } catch (error) {
+      setErrorMessage(`Não foi possível importar a estrutura: ${error.message}`)
       return false
     } finally {
       setIsSaving(false)
@@ -355,6 +384,7 @@ function ProcessoDetalhe({ processo, onBack }) {
             </div>
           </div>
           <DisciplinaForm onSubmit={handleCreateDisciplina} isSaving={isSaving} />
+          <ImportarEstruturaForm onImport={handleImportEstrutura} isSaving={isSaving} />
         </div>
 
         <div className="discipline-list-section">

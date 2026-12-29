@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { AuthContext } from './authContext'
+import { AuthContext } from './authContext' 
 import { supabase } from '../services/supabase'
 
 const SESSION_IDLE_TIMEOUT_MS = 6 * 60 * 60 * 1000

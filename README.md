@@ -65,6 +65,9 @@ Os registros individuais de questões por conteúdo são armazenados em `lista_q
 
 **RF13:** O sistema deve permitir consultar o nível de domínio individual de cada disciplina, considerando os pesos definidos para o processo seletivo.
 
+### Importação em lote
+
+Na página de um processo seletivo, é possível importar disciplinas e conteúdos por arquivo JSON. O arquivo deve conter uma propriedade `disciplinas`, com uma lista de itens que tenham `nome`, `peso` (opcional, padrão `1`) e `conteudos` (opcional, lista vazia por padrão). Cada conteúdo precisa de `nome`; `descricao` é opcional e `nivel_conhecimento` também é opcional (padrão `1`, permitido de `1` a `5`). A interface apresenta um exemplo completo do formato aceito.
 
 ## 6. Requisitos não funcionais
 **RNF01 — Responsividade:** O sistema deve apresentar uma interface adaptável a diferentes tamanhos de tela, permitindo sua utilização em computadores, notebooks, tablets e smartphones.
